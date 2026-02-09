@@ -1,0 +1,118 @@
+<div class="container-fluid px-4 py-4">
+
+  <!-- Stats Cards -->
+  <div class="row g-4 mb-4">
+
+    <div class="col-xl-3 col-md-6">
+      <app-stat-card title="Total Revenue" [value]="stats?.totalRevenue | number:'1.0-0'"
+        [change]="stats?.revenueChange || 0" icon="fa-dollar-sign" prefix="₹">
+      </app-stat-card>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+      <app-stat-card title="Transactions" [value]="stats?.transactions || 0" [change]="stats?.transactionsChange || 0"
+        icon="fa-receipt">
+      </app-stat-card>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+      <app-stat-card title="Active Users" [value]="stats?.activeUsers || 0" [change]="stats?.usersChange || 0"
+        icon="fa-users">
+      </app-stat-card>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+      <app-stat-card title="Success Rate" [value]="stats?.successRate + '%'" [change]="stats?.successChange || 0"
+        icon="fa-check-circle">
+      </app-stat-card>
+    </div>
+
+  </div>
+
+  <!-- Revenue Chart -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="glass-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h4 class="mb-0">
+            <i class="fas fa-chart-area me-2"></i>Revenue Overview
+          </h4>
+
+          <div class="btn-group">
+            <button class="btn" [class.active]="timeRange === '7d'" (click)="changeTimeRange('7d')">7D</button>
+
+            <button class="btn" [class.active]="timeRange === '30d'" (click)="changeTimeRange('30d')">30D</button>
+
+            <button class="btn" [class.active]="timeRange === '90d'" (click)="changeTimeRange('90d')">90D</button>
+          </div>
+        </div>
+
+        <app-chart [chartData]="chartData"></app-chart>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Transactions -->
+  <div class="row">
+    <div class="col-12">
+      <div class="glass-card p-4">
+
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h4 class="mb-0"><i class="fas fa-history me-2"></i>Recent Transactions</h4>
+
+          <input type="text" class="form-control w-25" placeholder="Search..." [(ngModel)]="searchQuery"
+            (ngModelChange)="onSearchChange()">
+        </div>
+
+        <!-- Table -->
+        <div class="table-responsive">
+          <table class="table table-dark table-hover">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Customer</th>
+                <th>Payment Method</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let txn of filteredTransactions">
+                <td class="fw-bold text-primary">{{ txn.id }}</td>
+                <td>
+                  <div class="fw-semibold">{{ txn.customer?.name }}</div>
+                  <small class="text-secondary">{{ txn.customer?.email }}</small>
+
+                </td>
+
+                <td>{{ txn.method }}</td>
+
+                <td class="fw-bold">₹{{ txn.amount | number:'1.2-2' }}</td>
+
+                <td>
+                  <span class="status-badge" [ngClass]="getStatusClass(txn.status)">
+                    <i class="fas" [ngClass]="getStatusIcon(txn.status)"></i>
+                    {{ txn.status | titlecase }}
+                  </span>
+                </td>
+
+                <td class="text-secondary">{{ formatDate(txn.date) }}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div *ngIf="filteredTransactions.length === 0" class="text-center py-4">
+            <i class="fas fa-search fa-3x text-secondary mb-3"></i>
+            <p class="text-secondary">No transactions found</p>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>

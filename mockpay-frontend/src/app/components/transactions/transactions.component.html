@@ -1,0 +1,196 @@
+<div class="container-fluid px-4 py-4">
+  <div class="glass-card p-4 fade-in-up">
+    <!-- Header -->
+    <div
+      class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4 gap-3">
+      <div>
+        <h3 class="mb-1">
+          <i class="fas fa-exchange-alt me-2"></i>All Transactions
+        </h3>
+        <p class="text-secondary mb-0 small">Manage and track all payment transactions</p>
+      </div>
+      <button class="btn btn-gradient" (click)="openCreateModal()">
+        <i class="fas fa-plus me-2"></i>Create Transaction
+      </button>
+    </div>
+
+    <!-- Filters -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-6">
+        <div class="search-box position-relative">
+          <i class="fas fa-search position-absolute"
+            style="left: 15px; top: 50%; transform: translateY(-50%); color: #94a3b8;"></i>
+          <input type="text" class="form-control" placeholder="Search by ID, customer, or email..."
+            [(ngModel)]="searchQuery"
+            style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: #f1f5f9; padding-left: 45px; border-radius: 10px;">
+        </div>
+      </div>
+      <div class="col-md-3">
+        <select class="form-select" [(ngModel)]="filterStatus"
+          style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: #f1f5f9; border-radius: 10px;">
+          <option value="all">All Status</option>
+          <option value="completed">Completed</option>
+          <option value="pending">Pending</option>
+          <option value="failed">Failed</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <button class="btn btn-outline-light w-100">
+          <i class="fas fa-download me-2"></i>Export CSV
+        </button>
+      </div>
+    </div>
+
+    <!-- Transactions Table -->
+    <div class="table-responsive">
+      <table class="table table-dark table-hover">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Customer</th>
+            <th>Payment Method</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let txn of filteredTransactions">
+            <td><span class="text-primary fw-bold">{{ txn.id }}</span></td>
+            <td>
+              <div>
+                <div class="fw-semibold">{{ txn.customer.name }}</div>
+                <small class="text-secondary">{{ txn.email }}</small>
+              </div>
+            </td>
+            <td>{{ txn.method }}</td>
+            <td class="fw-bold">₹{{ txn.amount | number:'1.2-2' }}</td>
+            <td>
+              <span class="status-badge" [ngClass]="getStatusClass(txn.status)">
+                <i class="fas" [ngClass]="getStatusIcon(txn.status)"></i>
+                {{ txn.status | titlecase }}
+              </span>
+            </td>
+            <td class="text-secondary">{{ txn.date | date:'medium' }}</td>
+            <td>
+              <button class="btn btn-sm btn-outline-danger" (click)="deleteTransaction(txn.id)">
+                <i class="fas fa-trash"></i>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div *ngIf="filteredTransactions.length === 0" class="text-center py-5">
+        <i class="fas fa-inbox fa-3x text-secondary mb-3"></i>
+        <p class="text-secondary">No transactions found</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Create Transaction Modal -->
+<div class="modal" [class.show]="showCreateModal" [style.display]="showCreateModal ? 'block' : 'none'">
+  <div class="modal-backdrop" (click)="closeCreateModal()"></div>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content glass-card">
+      <div class="modal-header border-0">
+        <h5 class="modal-title">
+          <i class="fas fa-plus-circle me-2"></i>Create New Transaction
+        </h5>
+        <button type="button" class="btn-close btn-close-white" (click)="closeCreateModal()"></button>
+      </div>
+      <form [formGroup]="transactionForm" (ngSubmit)="onSubmit()">
+        <div class="modal-body">
+          <div class="row g-3">
+            <!-- Customer Name -->
+            <div class="col-md-6">
+              <label class="form-label">Customer Name *</label>
+              <input type="text" class="form-control" formControlName="customerName"
+                [class.is-invalid]="f['customerName'].touched && f['customerName'].invalid">
+              <div class="invalid-feedback" *ngIf="f['customerName'].touched && f['customerName'].errors">
+                <div *ngIf="f['customerName'].errors['required']">Name is required</div>
+                <div *ngIf="f['customerName'].errors['minlength']">Name must be at least 2 characters</div>
+              </div>
+            </div>
+
+            <!-- Customer Email -->
+            <div class="col-md-6">
+              <label class="form-label">Customer Email *</label>
+              <input type="email" class="form-control" formControlName="customerEmail"
+                [class.is-invalid]="f['customerEmail'].touched && f['customerEmail'].invalid">
+              <div class="invalid-feedback" *ngIf="f['customerEmail'].touched && f['customerEmail'].errors">
+                <div *ngIf="f['customerEmail'].errors['required']">Email is required</div>
+                <div *ngIf="f['customerEmail'].errors['email']">Invalid email format</div>
+              </div>
+            </div>
+
+            <!-- Amount -->
+            <div class="col-md-6">
+              <label class="form-label">Amount ($) *</label>
+              <input type="number" step="0.01" class="form-control" formControlName="amount"
+                [class.is-invalid]="f['amount'].touched && f['amount'].invalid">
+              <div class="invalid-feedback" *ngIf="f['amount'].touched && f['amount'].errors">
+                <div *ngIf="f['amount'].errors['required']">Amount is required</div>
+                <div *ngIf="f['amount'].errors['min']">Amount must be greater than 0</div>
+              </div>
+            </div>
+
+            <!-- Status -->
+            <div class="col-md-6">
+              <label class="form-label">Status *</label>
+              <select class="form-select" formControlName="status">
+                <option value="pending">Pending</option>
+                <option value="completed">Completed</option>
+                <option value="failed">Failed</option>
+              </select>
+            </div>
+
+            <!-- Payment Type -->
+            <div class="col-md-6">
+              <label class="form-label">Payment Type *</label>
+              <select class="form-select" formControlName="paymentType">
+                <option value="visa">Visa</option>
+                <option value="mastercard">Mastercard</option>
+                <option value="amex">American Express</option>
+                <option value="discover">Discover</option>
+              </select>
+            </div>
+
+            <!-- Last 4 Digits -->
+            <div class="col-md-6">
+              <label class="form-label">Last 4 Digits *</label>
+              <input type="text" maxlength="4" class="form-control" formControlName="lastFour" placeholder="4242"
+                [class.is-invalid]="f['lastFour'].touched && f['lastFour'].invalid">
+              <div class="invalid-feedback" *ngIf="f['lastFour'].touched && f['lastFour'].errors">
+                <div *ngIf="f['lastFour'].errors['required']">Last 4 digits required</div>
+                <div *ngIf="f['lastFour'].errors['pattern']">Must be 4 digits</div>
+              </div>
+            </div>
+
+            <!-- Description -->
+            <div class="col-12">
+              <label class="form-label">Description (Optional)</label>
+              <textarea class="form-control" rows="2" formControlName="description"
+                placeholder="Add transaction notes..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-outline-light" (click)="closeCreateModal()">
+            Cancel
+          </button>
+          <button type="submit" class="btn btn-gradient" [disabled]="isSubmitting">
+            <span *ngIf="!isSubmitting">
+              <i class="fas fa-check me-2"></i>Create Transaction
+            </span>
+            <span *ngIf="isSubmitting">
+              <i class="fas fa-spinner fa-spin me-2"></i>Creating...
+            </span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

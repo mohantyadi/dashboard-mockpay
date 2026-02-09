@@ -1,0 +1,17 @@
+{
+  "name": "mockpay-payment-dashboard",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "backend": "cd mockpay-backend && npm run dev",
+    "frontend": "cd mockpay-frontend && ng serve -o",
+    "start": "concurrently \"npm run backend\" \"npm run frontend\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
